@@ -1,4 +1,7 @@
 import dotenv from 'dotenv';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -28,6 +31,8 @@ const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const GOOGLE_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || `${BACKEND_ORIGIN}/api/auth/google/callback`;
 
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 app.use(helmet());
 app.use(
@@ -49,6 +54,16 @@ async function ensureAdminSeed() {
   if (rows.length > 0) return;
   const hash = await bcrypt.hash(ADMIN_DEFAULT_PASSWORD, 10);
   await pool.query('INSERT INTO admins (email, password_hash) VALUES ($1, $2)', [ADMIN_EMAIL, hash]);
+}
+
+async function ensureSchema() {
+  const { rows } = await pool.query(
+    "SELECT to_regclass('public.admins') AS exists"
+  );
+  if (rows[0]?.exists) return;
+  const schemaPath = path.join(__dirname, 'schema.sql');
+  const sql = await fs.readFile(schemaPath, 'utf8');
+  await pool.query(sql);
 }
 
 // Seed starter content if tables are empty to show full UI immediately.
@@ -1054,6 +1069,7 @@ app.delete('/api/feeds/:id', authRequired, async (req, res) => {
 });
 
 app.listen(PORT, async () => {
+  await ensureSchema();
   await ensureAdminSeed();
   await ensureSeedData();
   console.log(`Server running on port ${PORT}`);
