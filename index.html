@@ -1,0 +1,490 @@
+<!--
+UX/UI Design Recommendations for Dr. Panda Vet WebApp
+----------------------------------------------------
+1. Dashboard Layout
+   - Clean, card-based interface with color-coded sections for Patients, Appointments, Inventory, and Reports.
+   - Quick stats widgets (e.g., number of animals admitted today, medicines low in stock) at the top.
+   - Use collapsible side navigation for easy access to modules without cluttering the screen.
+
+2. Color Palette & Branding
+   - Soft, professional pastel colors (e.g., teal, mint green, soft orange) for calmness and trust.
+   - Use subtle gradients in buttons and cards for a modern feel.
+   - Icons inspired by veterinary tools, paw prints, and animals for intuitive visual cues.
+
+3. Interactive UI Elements
+   - Hover animations on cards and buttons to indicate interactivity.
+   - Real-time search with auto-suggest for patients, medicines, and procedures.
+   - Drag-and-drop functionality for scheduling appointments.
+
+4. Forms & Data Entry
+   - Step-by-step wizard forms for adding new patients or treatments to reduce cognitive load.
+   - Smart autofill and validation with instant feedback for errors.
+   - Use tooltips and info icons to guide users about complex fields.
+
+5. Media Integration
+   - Ability to upload patient images, X-rays, and treatment videos with thumbnail previews.
+   - Responsive image gallery for each patient profile.
+
+6. Reports & Analytics
+   - Interactive charts and graphs for patient history, medicine usage, and revenue analytics.
+   - Filter and export reports in CSV/PDF directly from the dashboard.
+
+7. Responsiveness & Accessibility
+   - Fully responsive layout for desktop, tablet, and mobile.
+   - High-contrast mode for accessibility, and font size toggle for readability.
+   - Keyboard navigation and screen reader support for inclusivity.
+
+8. Microinteractions
+   - Subtle animations for notifications, alerts, and confirmations (e.g., a paw sliding in for new patient alerts).
+   - Success, error, and warning states clearly differentiated by color and animation.
+
+9. Gamification & Engagement
+   - Achievement badges for vets/admins on completing tasks (e.g., "100th patient treated!").
+   - Daily tips or reminders for follow-ups and animal care suggestions.
+
+10. Future-Proof Scalability
+   - Modular component design to allow easy addition of AI assistant, telemedicine, or marketplace features.
+   - Use TailwindCSS or ChakraUI for flexible styling and consistent design system.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IS Vet Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-shapes" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.jpeg" alt="IS Vet Hub logo" />
+        </div>
+        <div>
+          <p class="brand-title">IS Vet Hub</p>
+          <p class="brand-subtitle">Simple, powerful veterinary education & information system</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#modules">Modules</a>
+        <a href="#diseases">Diseases</a>
+        <a href="#drugs">Drugs</a>
+        <a href="#breeds">Breeds</a>
+        <a href="#notes">Study Notes</a>
+        <a href="#feed">Feed</a>
+      </nav>
+      <button id="themeToggle" class="ghost-btn" type="button">Switch Theme</button>
+    </div>
+  </header>
+  <div id="apiStatus" class="api-status is-hidden"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">Veterinary knowledge hub</p>
+          <h1>All-in-one veterinary learning and reference, designed to stay simple.</h1>
+          <p class="lead">Explore disease libraries, drug data, breed profiles, study notes, and feed information with a clean and fast interface.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" type="button" id="jumpToModules">Explore modules</button>
+          </div>
+          <div class="stat-row">
+            <div class="stat-card">
+              <p class="stat-value" id="statDiseases">0</p>
+              <p class="stat-label">Diseases</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-value" id="statDrugs">0</p>
+              <p class="stat-label">Drugs</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-value" id="statBreeds">0</p>
+              <p class="stat-label">Breeds</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-panel" id="quickAccessPanel">
+          <div class="hero-logo">
+            <img src="logo.jpeg" alt="IS Vet Hub logo" />
+            <div>
+              <p class="hero-logo-title">IS Vet Hub</p>
+              <p class="muted">Veterinary education system</p>
+            </div>
+          </div>
+          <p class="panel-title" id="quickAccessTitle">Quick access</p>
+          <div class="focus-list" id="quickAccess"></div>
+          <button class="pill-btn" type="button" id="shuffleQuick">Shuffle highlights</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Core modules</h2>
+          <p class="muted">Each module is designed for quick scanning and deep reading.</p>
+        </div>
+        <div class="card-grid stagger" id="moduleGrid"></div>
+      </div>
+    </section>
+
+    <section id="diseases" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Veterinary Disease Library</h2>
+          <div class="filters">
+            <label>
+              Animal
+              <select id="diseaseAnimalFilter">
+                <option value="all">All</option>
+                <option value="Cow">Cow</option>
+                <option value="Dog">Dog</option>
+                <option value="Goat">Goat</option>
+                <option value="Poultry">Poultry</option>
+              </select>
+            </label>
+            <div class="search">
+              <input id="diseaseSearch" type="search" placeholder="Search disease name" />
+              <button class="ghost-btn" type="button" id="diseaseSearchBtn">Search</button>
+            </div>
+          </div>
+        </div>
+        <div class="split">
+          <div class="list" id="diseaseList"></div>
+          <div class="detail-card" id="diseaseDetail">
+            <p class="muted">Select a disease to see details.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="drugs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Veterinary Drug Information</h2>
+          <div class="search">
+            <input id="drugSearch" type="search" placeholder="Search drug name" />
+            <button class="ghost-btn" type="button" id="drugSearchBtn">Search</button>
+          </div>
+        </div>
+        <div class="card-grid stagger" id="drugGrid"></div>
+      </div>
+    </section>
+
+    <section id="breeds" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Animal Breed Information</h2>
+          <div class="search">
+            <input id="breedSearch" type="search" placeholder="Search breed name" />
+            <button class="ghost-btn" type="button" id="breedSearchBtn">Search</button>
+          </div>
+        </div>
+        <div class="card-grid stagger" id="breedGrid"></div>
+      </div>
+    </section>
+
+    <section id="notes" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Veterinary Study Notes</h2>
+          <div class="search">
+            <input id="notesSearch" type="search" placeholder="Search subject or topic" />
+            <button class="ghost-btn" type="button" id="notesSearchBtn">Search</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="list" id="notesList"></div>
+          <div class="detail-card" id="notesDetail">
+            <p class="muted">Select a subject to see chapters and topics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="feed" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Feed Information Library</h2>
+          <div class="search">
+            <input id="feedSearch" type="search" placeholder="Search feed type" />
+            <button class="ghost-btn" type="button" id="feedSearchBtn">Search</button>
+          </div>
+        </div>
+        <div class="card-grid stagger" id="feedGrid"></div>
+      </div>
+    </section>
+
+    <section id="help" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Help Bot</h2>
+          <p class="muted">Ask how to use the system or find information fast.</p>
+        </div>
+        <div class="panel help-panel">
+          <div class="search">
+            <input id="helpInput" type="search" placeholder="Ask a question (e.g., How to add a disease?)" />
+            <button class="primary-btn" type="button" id="helpAskBtn">Ask</button>
+          </div>
+          <div class="help-suggestions">
+            <p class="muted">If you want me to:</p>
+            <ul class="muted">
+              <li>Add more real veterinary data</li>
+              <li>Deploy it online so others can use</li>
+              <li>Add new features (chatbot, PDFs, etc.)</li>
+            </ul>
+          </div>
+          <div class="chip-row" id="helpChips">
+            <button class="chip" type="button" data-question="How do I add a disease?">Add disease</button>
+            <button class="chip" type="button" data-question="How do I search drugs?">Search drugs</button>
+            <button class="chip" type="button" data-question="How to download study notes?">Download notes</button>
+          </div>
+          <div id="helpAnswer" class="help-answer muted">Ask a question to get guidance.</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="adminModal" class="modal is-hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Admin Login</h3>
+          <button class="ghost-btn" type="button" id="closeAdminModal">Close</button>
+        </div>
+        <div class="stack">
+          <p class="muted">Admin access is secured by Google Sign-In.</p>
+          <button class="primary-btn" type="button" id="googleLoginBtn">Login with Google</button>
+          <p id="adminAuthStatus" class="muted"></p>
+        </div>
+      </div>
+    </div>
+
+    <section id="admin" class="section is-hidden">
+      <div class="container">
+        <div class="section-head">
+          <h2>Admin panel</h2>
+          <p class="muted">Google-secured access with no-code and code panels.</p>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="tab-row">
+            <button class="tab-btn is-active" type="button" data-tab="no-code">No-code panel</button>
+            <button class="tab-btn" type="button" data-tab="code">Coding panel</button>
+          </div>
+          <div class="admin-actions-row">
+            <span class="muted">Use either panel to update the website content instantly.</span>
+            <button class="ghost-btn" type="button" id="adminLogout">Logout</button>
+          </div>
+        </div>
+
+        <div id="adminDashboard" class="admin-dashboard">
+          <div class="section-head">
+            <h2>Content manager</h2>
+            <p class="muted">Add or edit entries for each module.</p>
+          </div>
+
+          <div id="adminNoCode" class="dashboard-grid">
+            <div class="panel">
+              <h3>Diseases</h3>
+              <form id="diseaseForm" class="stack">
+                <input name="animal" placeholder="Animal (Cow/Dog/Goat/Poultry)" required />
+                <input name="name" placeholder="Disease name" required />
+                <input name="image" placeholder="Image URL" />
+                <input name="symptoms" placeholder="Symptoms" required />
+                <input name="causes" placeholder="Causes" required />
+                <input name="treatment" placeholder="Treatment" required />
+                <input name="prevention" placeholder="Prevention" required />
+                <button class="primary-btn" type="submit">Add disease</button>
+              </form>
+              <div id="diseaseAdminList" class="admin-list"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Drugs</h3>
+              <form id="drugForm" class="stack">
+                <input name="name" placeholder="Drug name" required />
+                <input name="use" placeholder="Use" required />
+                <input name="dosage" placeholder="Dosage" required />
+                <input name="animal" placeholder="Animal type" required />
+                <input name="image" placeholder="Image URL" />
+                <button class="primary-btn" type="submit">Add drug</button>
+              </form>
+              <div id="drugAdminList" class="admin-list"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Breeds</h3>
+              <form id="breedForm" class="stack">
+                <input name="name" placeholder="Breed name" required />
+                <input name="origin" placeholder="Origin" required />
+                <input name="characteristics" placeholder="Characteristics" required />
+                <input name="use" placeholder="Use (milk/meat/pet)" required />
+                <input name="image" placeholder="Image URL" />
+                <button class="primary-btn" type="submit">Add breed</button>
+              </form>
+              <div id="breedAdminList" class="admin-list"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Study notes</h3>
+              <form id="notesForm" class="stack">
+                <input name="subject" placeholder="Subject" required />
+                <input name="chapter" placeholder="Chapter" required />
+                <input name="topic" placeholder="Topic" required />
+                <input name="pdf" placeholder="PDF URL" />
+                <button class="primary-btn" type="submit">Add note</button>
+              </form>
+              <div id="notesAdminList" class="admin-list"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Feed types</h3>
+              <form id="feedForm" class="stack">
+                <input name="name" placeholder="Feed type" required />
+                <input name="value" placeholder="Nutritional value" required />
+                <input name="uses" placeholder="Uses" required />
+                <input name="animals" placeholder="Suitable animals" required />
+                <input name="image" placeholder="Image URL" />
+                <button class="primary-btn" type="submit">Add feed</button>
+              </form>
+              <div id="feedAdminList" class="admin-list"></div>
+            </div>
+          </div>
+
+          <div id="adminCode" class="panel code-panel is-hidden">
+            <div class="code-head">
+              <div>
+                <h3>Coding panel</h3>
+                <p class="muted">Paste JSON data to replace a dataset quickly.</p>
+              </div>
+              <div class="code-actions">
+                <select id="codeDataset">
+                  <option value="diseases">diseases.json</option>
+                  <option value="drugs">drugs.json</option>
+                  <option value="breeds">breeds.json</option>
+                  <option value="notes">notes.json</option>
+                  <option value="feeds">feeds.json</option>
+                </select>
+                <button class="ghost-btn" type="button" id="loadDataset">Load data</button>
+              </div>
+            </div>
+            <div class="code-toolbar">
+              <div class="code-actions">
+                <button class="ghost-btn" type="button" id="formatJson">Format</button>
+                <button class="ghost-btn" type="button" id="validateJson">Validate</button>
+                <button class="ghost-btn" type="button" id="undoEdit">Undo</button>
+                <button class="ghost-btn" type="button" id="redoEdit">Redo</button>
+              </div>
+              <div class="code-actions">
+                <button class="ghost-btn" type="button" id="importJson">Import</button>
+                <button class="ghost-btn" type="button" id="exportJson">Export</button>
+                <input id="importFile" type="file" accept="application/json" class="is-hidden" />
+              </div>
+            </div>
+            <div class="code-shell">
+              <aside class="code-sidebar">
+                <p class="code-label">Explorer</p>
+                <button class="code-file is-active" type="button" data-file="diseases">diseases.json</button>
+                <button class="code-file" type="button" data-file="drugs">drugs.json</button>
+                <button class="code-file" type="button" data-file="breeds">breeds.json</button>
+                <button class="code-file" type="button" data-file="notes">notes.json</button>
+                <button class="code-file" type="button" data-file="feeds">feeds.json</button>
+              </aside>
+              <div class="code-editor">
+                <div class="code-tabs" id="codeTabs">
+                  <span class="code-tab is-active" data-file="diseases">diseases.json</span>
+                  <button class="code-tab-close" type="button" data-close="diseases">x</button>
+                </div>
+                <div class="code-area">
+                  <div id="codeLines" class="code-lines">1</div>
+                  <textarea id="codeEditor" rows="12" placeholder='Paste JSON array, e.g. [{"name":"Sample","animal":"Cow"}]'></textarea>
+                </div>
+                <pre id="codePreview" class="code-preview" aria-hidden="true"></pre>
+              </div>
+            </div>
+            <div class="code-presets">
+              <div class="code-actions">
+                <input id="presetName" type="text" placeholder="Preset name" />
+                <button class="ghost-btn" type="button" id="savePreset">Save preset</button>
+              </div>
+              <div class="code-actions">
+                <select id="presetList"></select>
+                <button class="ghost-btn" type="button" id="loadPreset">Load preset</button>
+                <button class="ghost-btn" type="button" id="deletePreset">Delete preset</button>
+              </div>
+            </div>
+            <div class="code-templates">
+              <p class="muted">Templates</p>
+              <div class="chip-row">
+                <button class="chip" type="button" data-template="disease">Disease</button>
+                <button class="chip" type="button" data-template="drug">Drug</button>
+                <button class="chip" type="button" data-template="breed">Breed</button>
+                <button class="chip" type="button" data-template="note">Study note</button>
+                <button class="chip" type="button" data-template="feed">Feed</button>
+              </div>
+            </div>
+            <div class="code-actions">
+              <button class="primary-btn" type="button" id="saveDataset">Save to website</button>
+              <span id="codeStatus" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="panel admin-bot">
+            <h3>Admin Comment Bot</h3>
+            <p class="muted">Ask for guidance while editing content.</p>
+            <div class="search">
+              <input id="adminBotInput" type="search" placeholder="Ask admin bot (e.g., How to add a disease?)" />
+              <button class="ghost-btn" type="button" id="adminBotAsk">Ask</button>
+            </div>
+            <div id="adminBotAnswer" class="help-answer muted">Ask a question to get admin tips.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>IS Vet Hub. Built for fast, focused veterinary learning.</p>
+      <p class="muted">This demo stores data locally in your browser.</p>
+    </div>
+  </footer>
+
+  <button id="helpFloatBtn" class="help-float-btn" type="button" aria-label="Open help bot">Help</button>
+  <div id="helpFloatPanel" class="help-float-panel is-hidden" role="dialog" aria-modal="false">
+    <div class="help-float-head">
+      <div>
+        <p class="help-float-title">Help Bot</p>
+        <p class="muted">Quick guidance anytime</p>
+      </div>
+      <button id="helpFloatClose" class="ghost-btn" type="button">Close</button>
+    </div>
+    <div class="search">
+      <input id="helpFloatInput" type="search" placeholder="Ask a question..." />
+      <button class="primary-btn" type="button" id="helpFloatAsk">Ask</button>
+    </div>
+    <div class="help-suggestions">
+      <p class="muted">If you want me to:</p>
+      <ul class="muted">
+        <li>Add more real veterinary data</li>
+        <li>Deploy it online so others can use</li>
+        <li>Add new features (chatbot, PDFs, etc.)</li>
+      </ul>
+    </div>
+    <div class="chip-row" id="helpFloatChips">
+      <button class="chip" type="button" data-question="How do I add a disease?">Add disease</button>
+      <button class="chip" type="button" data-question="How do I search drugs?">Search drugs</button>
+      <button class="chip" type="button" data-question="How to download study notes?">Download notes</button>
+    </div>
+    <div id="helpFloatAnswer" class="help-answer muted">Ask a question to get guidance.</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
